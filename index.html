@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="https://docs.getgrist.com/grist-plugin-api.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+<style>body{margin:0;padding:8px}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+Chart.register(ChartDataLabels);
+let chart;
+
+grist.ready({
+  requiredAccess: 'read table',
+  columns: [
+    { name: "annee", title: "Année" },
+    { name: "nb", title: "Nombre manquants", type: "Numeric,Int" }
+  ]
+});
+
+grist.onRecords(function (records) {
+  const rows = grist.mapColumnNames(records);
+  if (!rows) return;
+
+  const labels = rows.map(r => String(r.annee));
+  const data = rows.map(r => r.nb);
+
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById('c'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data,
+        backgroundColor: '#2E86AB'   // <- change la couleur ici
+      }]
+    },
+    options: {
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          anchor: 'end',
+          align: 'end',
+          font: { weight: 'bold', size: 13 }
+        }
+      },
+      scales: {
+        x: {
+          title: { display: true, text: 'Année', font: { weight: 'bold', size: 14 } },
+          ticks: { font: { weight: 'bold' } }
+        },
+        y: {
+          beginAtZero: true,
+          grace: '10%',   // laisse de la place pour les nombres au-dessus
+          title: { display: true, text: 'Dossiers manquants', font: { weight: 'bold', size: 14 } },
+          ticks: { font: { weight: 'bold' } }
+        }
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>
